@@ -159,8 +159,18 @@ function resetView() {
 
 function doneButton() {
   $("#scan-btn").disabled = false;
-  $("#scan-btn").textContent = "Mulai Scan";
+  $("#scan-btn").textContent = "▶ run scan";
 }
+
+/* Bar hero (mode scanning) auto-sembunyi saat scroll ke bawah, muncul saat scroll ke atas. */
+let lastScrollY = 0;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  if (document.body.classList.contains("scanning") && Math.abs(y - lastScrollY) > 6) {
+    document.body.classList.toggle("hero-hidden", y > lastScrollY && y > 120);
+  }
+  lastScrollY = y;
+}, { passive: true });
 
 function showError(msg) {
   $("#status").classList.remove("hidden");

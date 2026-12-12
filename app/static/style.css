@@ -109,6 +109,9 @@ body.scanning .hero { position: sticky; top: 42px; z-index: 4; padding: 10px 0 8
 body.scanning .term { max-width: 820px; }
 body.scanning .term-bar, body.scanning .hero-head { display: none; }
 body.scanning .term-body { padding: 14px 16px; }
+/* auto-hide bar hero saat scroll ke bawah */
+body.scanning .hero { transition: transform .26s ease, opacity .2s ease; will-change: transform; }
+body.scanning.hero-hidden .hero { transform: translateY(-130%); opacity: 0; pointer-events: none; }
 
 /* ---------------------------------------------------------- query fields (hero) */
 .qfield { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
