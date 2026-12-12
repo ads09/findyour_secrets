@@ -54,24 +54,46 @@ def tree_similarity(a: list[str] | None, b: list[str] | None) -> float | None:
     return jaccard(a, b)
 
 
+# SHA git untuk file KOSONG — tidak membawa informasi apa pun.
+_EMPTY_BLOB = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+# File boilerplate yang byte-nya sering identik di banyak repo tak berhubungan
+# (lisensi standar, gitignore template, dll). Diabaikan agar tidak menggelembungkan skor isi.
+_BOILERPLATE = {
+    ".gitignore", ".gitattributes", ".gitkeep", ".editorconfig", ".dockerignore",
+    ".npmignore", ".prettierrc", ".prettierignore", "py.typed",
+    "license", "license.md", "license.txt", "licence", "copying", "unlicense",
+    "requirements.txt", "makefile",
+}
+
+
+def _significant_blobs(blobs: dict[str, str]) -> dict[str, str]:
+    """Buang file kosong & boilerplate yang byte-nya umum identik di repo tak berhubungan."""
+    return {
+        p: sha for p, sha in blobs.items()
+        if sha and sha != _EMPTY_BLOB and posixpath.basename(p).lower() not in _BOILERPLATE
+    }
+
+
 def content_similarity(a: dict[str, str] | None, b: dict[str, str] | None) -> float | None:
     """
     Kemiripan isi: Jaccard atas himpunan blob SHA. Dua file dengan byte identik punya SHA sama,
     walau nama/lokasinya berbeda. Lebih kuat dari kemiripan path untuk mendeteksi salinan.
+    File kosong & boilerplate (lisensi, gitignore, …) diabaikan agar tidak menipu.
     """
-    sa = {s for s in (a or {}).values() if s}
-    sb = {s for s in (b or {}).values() if s}
-    if not sa or not sb:  # SHA tidak tersedia → sinyal tidak bisa dihitung
+    sa = set(_significant_blobs(a or {}).values())
+    sb = set(_significant_blobs(b or {}).values())
+    if not sa or not sb:  # SHA tidak tersedia / hanya boilerplate → sinyal tak bisa dihitung
         return None
     return jaccard(sa, sb)
 
 
 def shared_blob_paths(a: dict[str, str] | None, b: dict[str, str] | None, limit: int = 50) -> list[str]:
-    """Path file yang isinya identik (blob SHA sama) di kedua repo, dari sisi repo `a`."""
-    if not a or not b:
+    """Path file non-boilerplate yang isinya identik (blob SHA sama) di kedua repo, dari sisi `a`."""
+    sa, sb = _significant_blobs(a or {}), _significant_blobs(b or {})
+    if not sa or not sb:
         return []
-    other = set(b.values())
-    out = sorted(p for p, sha in a.items() if sha and sha in other)
+    other = set(sb.values())
+    out = sorted(p for p, sha in sa.items() if sha in other)
     return out[:limit]
 
 
@@ -95,6 +117,10 @@ def combined_score(
     available = {k: v for k, v in signals.items() if v is not None}
     total_w = sum(WEIGHTS[k] for k in available)
     score = sum(WEIGHTS[k] * v for k, v in available.items()) / total_w if total_w else 0.0
+    # Nama/deskripsi saja = bukti lemah untuk "salinan" (banyak repo senama/berdeskripsi mirip).
+    # Tanpa sinyal substantif (isi file / README / struktur), batasi skor agar tidak jadi 100%.
+    if not any(signals[k] is not None for k in ("content", "readme", "tree")):
+        score = min(score, 0.6)
     # Commit awal yang sama / fork = bukti kuat bahwa repo adalah salinan.
     if shared_commit:
         score = max(score, 0.95)

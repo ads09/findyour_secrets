@@ -190,3 +190,43 @@ def test_app_js_parses():
         pytest.skip("node tidak tersedia")
     r = subprocess.run(["node", "--check", str(STATIC / "app.js")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ------------------------------------------------------------- bug fixes (review)
+
+def test_name_only_match_is_capped():
+    """Bug: nama sama tapi tanpa isi/README/struktur tidak boleh jadi 100%."""
+    from app.similarity import combined_score
+    s = combined_score(name=1.0, description=None, readme=None, tree=None, content=None)
+    assert s <= 0.6
+    # tapi commit awal sama / fork tetap memaksa tinggi
+    assert combined_score(name=1.0, description=None, readme=None, tree=None,
+                          shared_commit=True) == 0.95
+    # bila ada sinyal substantif, skor penuh boleh
+    assert combined_score(name=1.0, description=1.0, readme=1.0, tree=1.0, content=1.0) == 1.0
+
+
+def test_boilerplate_files_excluded_from_content():
+    """Bug: LICENSE/.gitignore/file kosong tidak boleh dihitung sebagai 'isi identik'."""
+    from app.similarity import content_similarity, shared_blob_paths
+    empty = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    a = {"src/__init__.py": empty, "LICENSE": "mit", ".gitignore": "gi", "core.py": "uniqA"}
+    b = {"pkg/__init__.py": empty, "LICENSE": "mit", ".gitignore": "gi", "other.py": "uniqB"}
+    assert content_similarity(a, b) == 0.0          # tidak ada file bermakna yang sama
+    assert shared_blob_paths(a, b) == []            # boilerplate tidak masuk daftar
+    # file bermakna yang benar-benar identik tetap terdeteksi
+    c = {"core.py": "same", "LICENSE": "mit"}
+    d = {"lib/core.py": "same", "LICENSE": "mit"}
+    assert content_similarity(c, d) == 1.0
+    assert shared_blob_paths(c, d) == ["core.py"]
+
+
+async def test_get_tree_no_false_truncation_with_many_dirs():
+    """Banyak entri folder tidak boleh memicu flag truncated palsu."""
+    entries = [{"path": f"d{i}", "type": "tree", "sha": f"t{i}"} for i in range(20)]
+    entries += [{"path": "a.py", "type": "blob", "sha": "s1"}, {"path": "b.py", "type": "blob", "sha": "s2"}]
+    with respx.mock(base_url=API) as m:
+        m.get("/repos/a/b/git/trees/main").respond(json={"tree": entries})
+        async with GitHubClient() as gh:
+            tree = await gh.get_tree("a/b", "main", limit=10)
+    assert len(tree.blobs) == 2 and tree.truncated is False

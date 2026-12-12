@@ -157,6 +157,11 @@ bila A mirip B dan B mirip C, ketiganya satu grup walau A dan C tidak terlalu mi
 Sinyal "isi file" paling kuat: GitHub tree API mengembalikan blob SHA tiap file, sehingga
 salinan terdeteksi walau semua file di-rename/dipindah. Sinyal yang tidak tersedia (mis. tanpa
 README, atau SHA tak ada) dikeluarkan lalu bobot dinormalisasi ulang.
+
+Untuk menghindari false positive: file **kosong** dan **boilerplate** (lisensi standar,
+`.gitignore`, dll) diabaikan dari sinyal isi — banyak repo tak berhubungan memakai file identik
+tersebut. Dan bila **hanya** nama/deskripsi yang cocok (tanpa isi/README/struktur), skor dibatasi
+maksimal 60%, karena nama sama saja bukan bukti kuat sebuah salinan.
 **Commit awal sama** → skor min. 95% (disalin beserta history).
 **Fork langsung** dari target (mode target) → skor min. 90%.
 

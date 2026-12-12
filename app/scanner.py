@@ -326,7 +326,16 @@ async def _run_pool(job: Job, gh: GitHubClient, pool: list[dict], fn, concurrenc
                 job.progress += 1
                 job.rate = gh.rate
 
-    await asyncio.gather(*(one(c) for c in pool))
+    tasks = [asyncio.create_task(one(c)) for c in pool]
+    try:
+        await asyncio.gather(*tasks)
+    except BaseException:
+        # Error fatal (mis. rate limit lewat batas tunggu, atau pembatalan):
+        # hentikan task lain agar tidak terus memakai kuota, lalu teruskan error.
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
 
 
 def _reasons(signals: dict, shared: bool, is_fork: bool, env_leak: bool = False) -> list[str]:

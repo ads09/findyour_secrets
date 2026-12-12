@@ -30,8 +30,11 @@ def test_tree_similarity():
 
 
 def test_combined_score_renormalises_missing_signals():
+    # name-only: dinormalisasi ke 1.0 lalu DIBATASI 0.6 (nama saja = bukti lemah)
     s = combined_score(name=1.0, description=None, readme=None, tree=None)
-    assert s == 1.0
+    assert s == 0.6
+    # dengan sinyal substantif (README), normalisasi penuh berlaku
+    assert combined_score(name=1.0, description=None, readme=1.0, tree=None) == 1.0
     s = combined_score(name=0.0, description=0.0, readme=0.0, tree=0.0, shared_commit=True)
     assert s == 0.95
     s = combined_score(name=0.0, description=0.0, readme=0.0, tree=0.0, is_fork=True)

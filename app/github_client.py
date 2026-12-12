@@ -186,13 +186,14 @@ class GitHubClient:
             return None
         data = r.json()
         blobs: dict[str, str] = {}
+        total_blobs = 0
         for i in data.get("tree", []):
             if i.get("type") == "blob" and i.get("path"):
-                blobs[i["path"]] = i.get("sha") or ""
-            if len(blobs) >= limit:
-                break
-        # truncated: GitHub memotong tree sangat besar, atau kita sendiri memotong di `limit`.
-        truncated = bool(data.get("truncated")) or len(data.get("tree", [])) > limit
+                total_blobs += 1
+                if len(blobs) < limit:
+                    blobs[i["path"]] = i.get("sha") or ""
+        # truncated: GitHub memotong tree sangat besar, atau jumlah file melewati `limit` kita.
+        truncated = bool(data.get("truncated")) or total_blobs > limit
         return Tree(blobs=blobs, truncated=truncated)
 
     async def get_root_commit(self, full_name: str) -> str | None:
