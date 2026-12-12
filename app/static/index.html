@@ -40,44 +40,46 @@
         <label><input type="radio" name="include_mode" value="all" /> Semua (ALL)</label>
       </div>
     </div>
-    <div class="field">
-      <span>Exclude keyword</span>
-      <div class="tags tags-red" data-name="exclude_keywords" data-placeholder="mis. tutorial"></div>
-    </div>
-    <div class="field">
-      <span>Exclude owner / organisasi</span>
-      <div class="tags tags-red" data-name="exclude_owners" data-placeholder="mis. microsoft"></div>
-    </div>
-    <div class="field">
-      <span>Cocokkan keyword di</span>
-      <div class="checks">
-        <label><input type="checkbox" name="match_fields" value="name" checked /> Nama</label>
-        <label><input type="checkbox" name="match_fields" value="description" checked /> Deskripsi</label>
-        <label><input type="checkbox" name="match_fields" value="topics" checked /> Topics</label>
-        <label><input type="checkbox" name="match_fields" value="readme" checked /> README</label>
-        <label><input type="checkbox" name="match_fields" value="commits" /> Pesan commit</label>
-        <label><input type="checkbox" name="match_fields" value="files" /> Path file</label>
-        <label><input type="checkbox" name="match_fields" value="env" /> File env</label>
-      </div>
-      <p class="hint" id="fields-hint"></p>
-    </div>
-
-    <div class="field">
-      <span>Scan file env <small class="muted">— pola, mendukung <code>*</code></small></span>
-      <div class="tags" data-name="env_patterns" data-placeholder=".env, .env.*"></div>
-      <p class="hint muted">Mendeteksi &amp; menandai repo yang meng-commit file env. File <code>.env</code> asli
-        hanya didata namanya sebagai peringatan kebocoran; isinya tidak diambil. Hanya file contoh
-        (<code>.env.example</code>, <code>.sample</code>, <code>.template</code>) yang isinya dicocokkan.</p>
-    </div>
-
-    <div class="grid2">
-      <label class="field"><span>Bahasa</span><input name="language" placeholder="mis. Python" /></label>
-      <label class="field"><span>Min. stars</span><input name="min_stars" type="number" min="0" value="0" /></label>
-    </div>
     <label class="field">
       <span>Skor kemiripan minimum: <b id="min_score_val">30%</b></span>
       <input name="min_score" type="range" min="0" max="100" value="30" />
     </label>
+
+    <details class="advanced">
+      <summary>Filter lanjutan</summary>
+      <div class="field">
+        <span>Exclude keyword</span>
+        <div class="tags tags-red" data-name="exclude_keywords" data-placeholder="mis. tutorial"></div>
+      </div>
+      <div class="field">
+        <span>Exclude owner / organisasi</span>
+        <div class="tags tags-red" data-name="exclude_owners" data-placeholder="mis. microsoft"></div>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Bahasa</span><input name="language" placeholder="mis. Python" /></label>
+        <label class="field"><span>Min. stars</span><input name="min_stars" type="number" min="0" value="0" /></label>
+      </div>
+      <div class="field">
+        <span>Cocokkan keyword di</span>
+        <div class="checks">
+          <label><input type="checkbox" name="match_fields" value="name" checked /> Nama</label>
+          <label><input type="checkbox" name="match_fields" value="description" checked /> Deskripsi</label>
+          <label><input type="checkbox" name="match_fields" value="topics" checked /> Topics</label>
+          <label><input type="checkbox" name="match_fields" value="readme" checked /> README</label>
+          <label><input type="checkbox" name="match_fields" value="commits" /> Pesan commit</label>
+          <label><input type="checkbox" name="match_fields" value="files" /> Path file</label>
+          <label><input type="checkbox" name="match_fields" value="env" /> File env</label>
+        </div>
+        <p class="hint" id="fields-hint"></p>
+      </div>
+      <div class="field">
+        <span>Scan file env <small class="muted">— pola, mendukung <code>*</code></small></span>
+        <div class="tags" data-name="env_patterns" data-placeholder=".env, .env.*"></div>
+        <p class="hint muted">Mendeteksi &amp; menandai repo yang meng-commit file env. File <code>.env</code> asli
+          hanya didata namanya sebagai peringatan kebocoran; isinya tidak diambil. Hanya file contoh
+          (<code>.env.example</code>, <code>.sample</code>, <code>.template</code>) yang isinya dicocokkan.</p>
+      </div>
+    </details>
 
     <details class="advanced">
       <summary>Opsi lanjutan</summary>
