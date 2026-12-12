@@ -18,7 +18,26 @@
     <span class="prompt">┌─[</span><span class="brand-name">dup-scan</span><span class="prompt">]</span>
     <span class="blink" aria-hidden="true">▮</span>
   </div>
-  <div id="rate" class="rate muted"></div>
+  <div class="top-right">
+    <div class="help">
+      <button type="button" class="help-btn" aria-label="Apa ini & cara kerjanya">i</button>
+      <div class="help-pop" role="tooltip">
+        <div class="help-title"># cara kerja</div>
+        <p><b>Mode target</b> — isi repo asli: cari repo lain yang menyalinnya.</p>
+        <p><b>Mode keyword</b> — kosongkan repo asli, isi include keyword: cari repo dari
+          keyword &amp; filter, lalu kelompokkan yang saling duplikat.</p>
+        <p class="muted">Kemiripan dinilai dari:</p>
+        <ul>
+          <li><b>Isi file identik</b> — via blob SHA, walau file di-rename</li>
+          <li><b>Commit awal sama</b> — bukti kuat disalin beserta history</li>
+          <li><b>Fork langsung</b> dari repo target</li>
+          <li><b>README</b> &amp; <b>struktur file</b> yang mirip</li>
+          <li><b>Nama</b> &amp; <b>deskripsi</b> yang mirip</li>
+        </ul>
+      </div>
+    </div>
+    <div id="rate" class="rate muted"></div>
+  </div>
 </header>
 
 <main class="shell">
@@ -119,21 +138,6 @@
 
   <!-- ============ RESULTS ============ -->
   <section class="results">
-    <div id="empty" class="panel empty">
-      <h3>Cari repository duplikat</h3>
-      <p class="muted"><b>Mode target</b> — isi repo asli: scanner mencari repo lain yang menyalinnya.<br>
-        <b>Mode keyword</b> — kosongkan repo asli dan isi include keyword: scanner mencari repo
-        berdasarkan keyword &amp; filter, lalu mengelompokkan hasil yang saling duplikat.</p>
-      <p class="muted">Kemiripan dinilai dari:</p>
-      <ul class="muted">
-        <li><b>Isi file identik</b> — dibandingkan via blob SHA (terkuat), walau file di-rename</li>
-        <li><b>Commit awal sama</b> — bukti kuat repo disalin beserta history-nya</li>
-        <li><b>Fork langsung</b> dari repo target</li>
-        <li><b>README</b> &amp; <b>struktur file</b> yang mirip</li>
-        <li><b>Nama</b> &amp; <b>deskripsi</b> yang mirip</li>
-      </ul>
-    </div>
-
     <div id="status" class="panel hidden">
       <div class="status-row">
         <span id="stage"></span>

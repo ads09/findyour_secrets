@@ -147,7 +147,6 @@ function resetView() {
   clearTimeout(pollTimer);
   document.body.classList.add("scanning"); // hero → compact bar, hasil tampil penuh
   lastData = null;
-  $("#empty").classList.add("hidden");
   $("#status").classList.remove("hidden");
   ["#target-card", "#toolbar", "#rejected-box", "#queries-box"].forEach((s) => $(s).classList.add("hidden"));
   $("#error").classList.add("hidden");

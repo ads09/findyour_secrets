@@ -65,6 +65,23 @@ code { font-family: var(--font-mono); color: var(--accent); }
 .blink { color: var(--accent); animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .rate { font-size: 11.5px; color: var(--muted); }
+.top-right { display: flex; align-items: center; gap: 14px; }
+
+/* ikon info + popover bantuan saat hover/focus */
+.help { position: relative; display: flex; }
+.help-btn { width: 22px; height: 22px; padding: 0; border: 1px solid var(--border-strong);
+  background: rgba(82, 214, 122, .06); color: var(--accent); border-radius: 50%; cursor: help;
+  font: 700 12px var(--font-term); line-height: 1; display: grid; place-items: center; }
+.help-btn:hover, .help-btn:focus-visible { background: rgba(82, 214, 122, .16); outline: none; }
+.help-pop { display: none; position: absolute; right: 0; top: 30px; width: 370px; max-width: 80vw; z-index: 30;
+  background: var(--panel); border: 1px solid var(--border-strong); border-radius: 8px; padding: 14px 16px;
+  box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.55; color: var(--text); }
+.help:hover .help-pop, .help:focus-within .help-pop { display: block; }
+.help-pop .help-title { font-family: var(--font-term); color: var(--accent); margin-bottom: 8px; }
+.help-pop p { margin: 6px 0; }
+.help-pop ul { margin: 6px 0 0; padding-left: 18px; }
+.help-pop li { margin: 3px 0; }
+.help-pop b { color: var(--text); }
 
 /* ---------------------------------------------------------- shell / layout */
 .shell { max-width: 1080px; margin: 0 auto; padding: 22px 20px 0; }
