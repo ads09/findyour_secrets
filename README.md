@@ -1,5 +1,15 @@
 # GitHub Duplicate Repo Scanner
 
+> Temukan repository GitHub publik yang merupakan **duplikat/salinan** — dinilai dari isi file
+> (blob SHA), README, struktur, commit awal & fork — lengkap dengan filter keyword dan deteksi
+> file `.env` yang ter-commit. Backend **FastAPI**, UI web tanpa build step.
+
+Repo: <https://github.com/ads09/findyour_secrets>
+
+**Topics:** `github` · `github-api` · `duplicate-detection` · `plagiarism-detection` ·
+`code-similarity` · `fastapi` · `python` · `repository-analysis` · `secret-scanning` ·
+`dotenv` · `security-tools` · `web-ui`
+
 Mencari repository publik di GitHub yang merupakan **duplikat / salinan**, dengan filter
 **include keyword** (bisa banyak, mode ANY/ALL) dan **exclude keyword** (bisa banyak).
 Backend FastAPI, UI web tanpa build step.
