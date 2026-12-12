@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# Secrets / token — JANGAN commit kredensial
+.env
+.env.*
+!.env.example
+*.token
+.ghtok
+
+# Hasil scan / sementara
+*.log
+scan-*.csv
+scan-*.json
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

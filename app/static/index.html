@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitHub Duplicate Repo Scanner</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 3h9a2 2 0 0 1 2 2v9h-2V5H8zM5 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2m0 2v10h9V9z"/></svg>
+    <span>Duplicate Repo Scanner</span>
+  </div>
+  <div id="rate" class="rate muted"></div>
+</header>
+
+<main class="layout">
+  <!-- ============ FORM ============ -->
+  <form id="scan-form" class="panel" autocomplete="off">
+    <h2>Target</h2>
+    <label class="field">
+      <span>Repository asli <small class="muted">(opsional)</small></span>
+      <input id="target" name="target" placeholder="owner/repo atau https://github.com/owner/repo" />
+    </label>
+    <p id="mode-hint" class="hint"></p>
+
+    <h2>Filter</h2>
+    <div class="field">
+      <span>Include keyword <small class="muted">— Enter untuk menambah</small></span>
+      <div class="tags" data-name="include_keywords" data-placeholder="mis. fastapi"></div>
+      <div class="seg" role="radiogroup" aria-label="Mode include">
+        <label><input type="radio" name="include_mode" value="any" checked /> Salah satu (ANY)</label>
+        <label><input type="radio" name="include_mode" value="all" /> Semua (ALL)</label>
+      </div>
+    </div>
+    <div class="field">
+      <span>Exclude keyword</span>
+      <div class="tags tags-red" data-name="exclude_keywords" data-placeholder="mis. tutorial"></div>
+    </div>
+    <div class="field">
+      <span>Exclude owner / organisasi</span>
+      <div class="tags tags-red" data-name="exclude_owners" data-placeholder="mis. microsoft"></div>
+    </div>
+    <div class="field">
+      <span>Cocokkan keyword di</span>
+      <div class="checks">
+        <label><input type="checkbox" name="match_fields" value="name" checked /> Nama</label>
+        <label><input type="checkbox" name="match_fields" value="description" checked /> Deskripsi</label>
+        <label><input type="checkbox" name="match_fields" value="topics" checked /> Topics</label>
+        <label><input type="checkbox" name="match_fields" value="readme" checked /> README</label>
+        <label><input type="checkbox" name="match_fields" value="commits" /> Pesan commit</label>
+        <label><input type="checkbox" name="match_fields" value="files" /> Path file</label>
+        <label><input type="checkbox" name="match_fields" value="env" /> File env</label>
+      </div>
+      <p class="hint" id="fields-hint"></p>
+    </div>
+
+    <div class="field">
+      <span>Scan file env <small class="muted">— pola, mendukung <code>*</code></small></span>
+      <div class="tags" data-name="env_patterns" data-placeholder=".env, .env.*"></div>
+      <p class="hint muted">Mendeteksi &amp; menandai repo yang meng-commit file env. File <code>.env</code> asli
+        hanya didata namanya sebagai peringatan kebocoran; isinya tidak diambil. Hanya file contoh
+        (<code>.env.example</code>, <code>.sample</code>, <code>.template</code>) yang isinya dicocokkan.</p>
+    </div>
+
+    <div class="grid2">
+      <label class="field"><span>Bahasa</span><input name="language" placeholder="mis. Python" /></label>
+      <label class="field"><span>Min. stars</span><input name="min_stars" type="number" min="0" value="0" /></label>
+    </div>
+    <label class="field">
+      <span>Skor kemiripan minimum: <b id="min_score_val">30%</b></span>
+      <input name="min_score" type="range" min="0" max="100" value="30" />
+    </label>
+
+    <details class="advanced">
+      <summary>Opsi lanjutan</summary>
+      <div class="field">
+        <span>Query pencarian tambahan <small class="muted">(sintaks GitHub search)</small></span>
+        <div class="tags" data-name="custom_queries" data-placeholder='mis. "my unique string" in:readme'></div>
+      </div>
+      <div class="checks col">
+        <label><input type="checkbox" name="include_forks" checked /> Sertakan fork</label>
+        <label><input type="checkbox" name="use_code_search" checked /> Code search isi README (butuh token)</label>
+        <label><input type="checkbox" name="wait_on_rate_limit" checked /> Tunggu otomatis saat rate limit habis</label>
+      </div>
+      <label class="field"><span>Maks. waktu tunggu rate limit (menit)</span><input name="max_wait_minutes" type="number" min="1" max="180" value="65" /></label>
+      <label class="field"><span>Maks. kandidat dianalisis</span><input name="max_candidates" type="number" min="1" max="300" value="60" /></label>
+      <label class="field">
+        <span>GitHub token <small class="muted" id="token-hint">(opsional, rate limit 60→5000/jam)</small></span>
+        <input name="token" type="password" placeholder="ghp_…" />
+      </label>
+      <label class="check-inline"><input type="checkbox" id="remember-token" /> Simpan token di browser ini</label>
+    </details>
+
+    <button type="submit" id="scan-btn" class="primary">Mulai Scan</button>
+  </form>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="results">
+    <details id="compare-box" class="panel">
+      <summary>Bandingkan 2 repo secara langsung</summary>
+      <div class="compare-form">
+        <input id="cmp-a" placeholder="owner/repo A" />
+        <span class="muted">vs</span>
+        <input id="cmp-b" placeholder="owner/repo B" />
+        <button type="button" id="cmp-btn" class="btn">Bandingkan</button>
+      </div>
+      <p class="hint muted">Memakai token dari form di kiri bila ada. Menghitung skor, sinyal,
+        file identik, dan commit awal yang sama.</p>
+      <div id="cmp-result"></div>
+    </details>
+
+    <div id="history-box" class="panel hidden">
+      <label class="history-row">Riwayat scan sesi ini:
+        <select id="history"></select>
+      </label>
+    </div>
+
+    <div id="empty" class="panel empty">
+      <h3>Cari repository duplikat</h3>
+      <p class="muted"><b>Mode target</b> — isi repo asli: scanner mencari repo lain yang menyalinnya.<br>
+        <b>Mode keyword</b> — kosongkan repo asli dan isi include keyword: scanner mencari repo
+        berdasarkan keyword &amp; filter, lalu mengelompokkan hasil yang saling duplikat.</p>
+      <p class="muted">Kemiripan dinilai dari:</p>
+      <ul class="muted">
+        <li><b>Isi file identik</b> — dibandingkan via blob SHA (terkuat), walau file di-rename</li>
+        <li><b>Commit awal sama</b> — bukti kuat repo disalin beserta history-nya</li>
+        <li><b>Fork langsung</b> dari repo target</li>
+        <li><b>README</b> &amp; <b>struktur file</b> yang mirip</li>
+        <li><b>Nama</b> &amp; <b>deskripsi</b> yang mirip</li>
+      </ul>
+    </div>
+
+    <div id="status" class="panel hidden">
+      <div class="status-row">
+        <span id="stage"></span>
+        <span id="elapsed" class="muted"></span>
+      </div>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <div id="waiting" class="waiting hidden">
+        <span id="waiting-text"></span>
+        <button type="button" id="cancel-btn" class="btn">Batalkan scan</button>
+      </div>
+      <div id="error" class="error hidden"></div>
+      <ul id="warnings" class="warnings"></ul>
+    </div>
+
+    <div id="target-card" class="panel hidden"></div>
+
+    <div id="toolbar" class="toolbar hidden">
+      <input id="result-filter" placeholder="Saring hasil…" />
+      <select id="sort">
+        <option value="score">Urut: skor</option>
+        <option value="stars">Urut: stars</option>
+        <option value="pushed_at">Urut: update terakhir</option>
+      </select>
+      <a id="export-csv" class="btn">CSV</a>
+      <a id="export-json" class="btn">JSON</a>
+    </div>
+
+    <div id="result-list"></div>
+
+    <details id="rejected-box" class="panel hidden">
+      <summary>Kandidat yang tersaring (<span id="rejected-count">0</span>)</summary>
+      <ul id="rejected-list" class="rejected"></ul>
+    </details>
+    <details id="queries-box" class="panel hidden">
+      <summary>Query yang dijalankan</summary>
+      <ul id="queries-list" class="rejected"></ul>
+    </details>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
