@@ -4,6 +4,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pct = (v) => (v == null ? "–" : Math.round(v * 100) + "%");
+const avatar = (u) => (u ? esc(u) + (u.includes("?") ? "&" : "?") + "s=80" : "");
 const STORE = "dup-scanner-settings";
 
 /* ------------------------------------------------------------ tag inputs */
@@ -144,6 +145,7 @@ form.addEventListener("submit", async (e) => {
 
 function resetView() {
   clearTimeout(pollTimer);
+  document.body.classList.add("scanning"); // hero → compact bar, hasil tampil penuh
   lastData = null;
   $("#empty").classList.add("hidden");
   $("#status").classList.remove("hidden");
@@ -268,7 +270,7 @@ function renderTarget(t) {
   el.innerHTML = `
     <div class="label">Repository target</div>
     <div class="target">
-      ${t.owner_avatar ? `<img src="${esc(t.owner_avatar)}&s=80" alt="">` : ""}
+      ${t.owner_avatar ? `<img src="${avatar(t.owner_avatar)}" alt="">` : ""}
       <div>
         <h3 style="margin:0"><a href="${esc(t.html_url)}" target="_blank" rel="noopener">${esc(t.full_name)}</a></h3>
         <div class="muted">${esc(t.description || "")}</div>
@@ -334,7 +336,7 @@ function card(r) {
     </div>`;
   return `
   <article class="card">
-    ${r.owner_avatar ? `<img src="${esc(r.owner_avatar)}&s=80" alt="" loading="lazy">` : "<span></span>"}
+    ${r.owner_avatar ? `<img src="${avatar(r.owner_avatar)}" alt="" loading="lazy">` : "<span></span>"}
     <div>
       <h4><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.full_name)}</a></h4>
       ${r.best_match ? `<div class="match">paling mirip dengan <b>${esc(r.best_match)}</b></div>` : ""}

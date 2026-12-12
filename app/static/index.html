@@ -5,45 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>GitHub Duplicate Repo Scanner</title>
-  <!-- Font cyber (opsional; fallback ke monospace sistem bila offline) -->
+  <!-- Font terminal (opsional; fallback ke monospace sistem bila offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Share+Tech+Mono&display=swap" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 3h9a2 2 0 0 1 2 2v9h-2V5H8zM5 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2m0 2v10h9V9z"/></svg>
-    <span>Duplicate Repo Scanner</span>
+    <span class="prompt">┌─[</span><span class="brand-name">dup-scan</span><span class="prompt">]</span>
+    <span class="blink" aria-hidden="true">▮</span>
   </div>
   <div id="rate" class="rate muted"></div>
 </header>
 
-<main class="layout">
-  <!-- ============ FORM ============ -->
-  <form id="scan-form" class="panel" autocomplete="off">
-    <h2>Target</h2>
-    <label class="field">
-      <span>Repository asli <small class="muted">(opsional)</small></span>
-      <input id="target" name="target" placeholder="owner/repo atau https://github.com/owner/repo" />
-    </label>
-    <p id="mode-hint" class="hint"></p>
-
-    <h2>Filter</h2>
-    <div class="field">
-      <span>Include keyword <small class="muted">— Enter untuk menambah</small></span>
-      <div class="tags" data-name="include_keywords" data-placeholder="mis. fastapi"></div>
-      <div class="seg" role="radiogroup" aria-label="Mode include">
-        <label><input type="radio" name="include_mode" value="any" checked /> Salah satu (ANY)</label>
-        <label><input type="radio" name="include_mode" value="all" /> Semua (ALL)</label>
+<main class="shell">
+  <!-- ============ HERO / SEARCH ============ -->
+  <section class="hero" id="hero">
+    <div class="term">
+      <div class="term-bar">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="term-title">dup-scan — github duplicate finder</span>
       </div>
-    </div>
-    <label class="field">
-      <span>Skor kemiripan minimum: <b id="min_score_val">30%</b></span>
-      <input name="min_score" type="range" min="0" max="100" value="30" />
-    </label>
+      <div class="term-body">
+        <div class="hero-head">
+          <div class="cmd">$ ./dup-scan <span class="muted">--find-copies</span></div>
+          <p class="tagline muted">cari repo yang menyalin repo lain — <b>isi file</b> · <b>commit awal</b> · README · struktur</p>
+        </div>
+
+        <form id="scan-form" autocomplete="off">
+          <label class="qfield">
+            <span class="q">target</span>
+            <input id="target" name="target" placeholder="owner/repo atau URL — kosongkan untuk mode keyword" />
+          </label>
+          <label class="qfield">
+            <span class="q">include</span>
+            <div class="tags" data-name="include_keywords" data-placeholder="keyword, lalu Enter"></div>
+          </label>
+          <div class="qrow">
+            <div class="seg" role="radiogroup" aria-label="Mode include">
+              <label><input type="radio" name="include_mode" value="any" checked /> ANY</label>
+              <label><input type="radio" name="include_mode" value="all" /> ALL</label>
+            </div>
+            <label class="scorebox">min&nbsp;skor <b id="min_score_val">30%</b>
+              <input name="min_score" type="range" min="0" max="100" value="30" />
+            </label>
+          </div>
+          <p id="mode-hint" class="hint"></p>
 
     <details class="advanced">
       <summary>Filter lanjutan</summary>
@@ -101,30 +111,14 @@
       <label class="check-inline"><input type="checkbox" id="remember-token" /> Simpan token di browser ini</label>
     </details>
 
-    <button type="submit" id="scan-btn" class="primary">Mulai Scan</button>
-  </form>
+          <button type="submit" id="scan-btn" class="primary">▶ run scan</button>
+        </form>
+      </div><!-- /term-body -->
+    </div><!-- /term -->
+  </section><!-- /hero -->
 
   <!-- ============ RESULTS ============ -->
   <section class="results">
-    <details id="compare-box" class="panel">
-      <summary>Bandingkan 2 repo secara langsung</summary>
-      <div class="compare-form">
-        <input id="cmp-a" placeholder="owner/repo A" />
-        <span class="muted">vs</span>
-        <input id="cmp-b" placeholder="owner/repo B" />
-        <button type="button" id="cmp-btn" class="btn">Bandingkan</button>
-      </div>
-      <p class="hint muted">Memakai token dari form di kiri bila ada. Menghitung skor, sinyal,
-        file identik, dan commit awal yang sama.</p>
-      <div id="cmp-result"></div>
-    </details>
-
-    <div id="history-box" class="panel hidden">
-      <label class="history-row">Riwayat scan sesi ini:
-        <select id="history"></select>
-      </label>
-    </div>
-
     <div id="empty" class="panel empty">
       <h3>Cari repository duplikat</h3>
       <p class="muted"><b>Mode target</b> — isi repo asli: scanner mencari repo lain yang menyalinnya.<br>
@@ -177,6 +171,27 @@
       <summary>Query yang dijalankan</summary>
       <ul id="queries-list" class="rejected"></ul>
     </details>
+
+    <div class="tools">
+      <details id="compare-box" class="panel">
+        <summary>Bandingkan 2 repo secara langsung</summary>
+        <div class="compare-form">
+          <input id="cmp-a" placeholder="owner/repo A" />
+          <span class="muted">vs</span>
+          <input id="cmp-b" placeholder="owner/repo B" />
+          <button type="button" id="cmp-btn" class="btn">Bandingkan</button>
+        </div>
+        <p class="hint muted">Memakai token dari form di atas bila ada. Menghitung skor, sinyal,
+          file identik, dan commit awal yang sama.</p>
+        <div id="cmp-result"></div>
+      </details>
+
+      <div id="history-box" class="panel hidden">
+        <label class="history-row">Riwayat scan sesi ini:
+          <select id="history"></select>
+        </label>
+      </div>
+    </div>
   </section>
 </main>
 
