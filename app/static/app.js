@@ -145,7 +145,7 @@ form.addEventListener("submit", async (e) => {
 
 function resetView() {
   clearTimeout(pollTimer);
-  document.body.classList.add("scanning"); // hero → compact bar, hasil tampil penuh
+  openModal();
   lastData = null;
   $("#status").classList.remove("hidden");
   ["#target-card", "#toolbar", "#rejected-box", "#queries-box"].forEach((s) => $(s).classList.add("hidden"));
@@ -162,15 +162,22 @@ function doneButton() {
   $("#scan-btn").textContent = "▶ run scan";
 }
 
-/* Bar hero (mode scanning) auto-sembunyi saat scroll ke bawah, muncul saat scroll ke atas. */
-let lastScrollY = 0;
-window.addEventListener("scroll", () => {
-  const y = window.scrollY;
-  if (document.body.classList.contains("scanning") && Math.abs(y - lastScrollY) > 6) {
-    document.body.classList.toggle("hero-hidden", y > lastScrollY && y > 120);
-  }
-  lastScrollY = y;
-}, { passive: true });
+/* Hasil scan tampil dalam modal; form tetap bersih di belakang. */
+function openModal() {
+  $("#result-modal").classList.remove("hidden");
+  $("#reopen-results").classList.add("hidden");
+  document.body.classList.add("modal-open");
+}
+function closeModal() {
+  $("#result-modal").classList.add("hidden");
+  document.body.classList.remove("modal-open");
+  $("#reopen-results").classList.toggle("hidden", !lastData); // tombol buka-lagi bila ada hasil
+}
+document.querySelectorAll("#result-modal [data-close]").forEach((el) => el.addEventListener("click", closeModal));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#result-modal").classList.contains("hidden")) closeModal();
+});
+$("#reopen-results").addEventListener("click", openModal);
 
 function showError(msg) {
   $("#status").classList.remove("hidden");

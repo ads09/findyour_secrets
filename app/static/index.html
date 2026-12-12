@@ -136,45 +136,9 @@
     </div><!-- /term -->
   </section><!-- /hero -->
 
-  <!-- ============ RESULTS ============ -->
+  <!-- ============ RESULTS: tools + reopen (di halaman) ============ -->
   <section class="results">
-    <div id="status" class="panel hidden">
-      <div class="status-row">
-        <span id="stage"></span>
-        <span id="elapsed" class="muted"></span>
-      </div>
-      <div class="bar"><div id="bar-fill"></div></div>
-      <div id="waiting" class="waiting hidden">
-        <span id="waiting-text"></span>
-        <button type="button" id="cancel-btn" class="btn">Batalkan scan</button>
-      </div>
-      <div id="error" class="error hidden"></div>
-      <ul id="warnings" class="warnings"></ul>
-    </div>
-
-    <div id="target-card" class="panel hidden"></div>
-
-    <div id="toolbar" class="toolbar hidden">
-      <input id="result-filter" placeholder="Saring hasil…" />
-      <select id="sort">
-        <option value="score">Urut: skor</option>
-        <option value="stars">Urut: stars</option>
-        <option value="pushed_at">Urut: update terakhir</option>
-      </select>
-      <a id="export-csv" class="btn">CSV</a>
-      <a id="export-json" class="btn">JSON</a>
-    </div>
-
-    <div id="result-list"></div>
-
-    <details id="rejected-box" class="panel hidden">
-      <summary>Kandidat yang tersaring (<span id="rejected-count">0</span>)</summary>
-      <ul id="rejected-list" class="rejected"></ul>
-    </details>
-    <details id="queries-box" class="panel hidden">
-      <summary>Query yang dijalankan</summary>
-      <ul id="queries-list" class="rejected"></ul>
-    </details>
+    <button type="button" id="reopen-results" class="reopen hidden">▸ buka hasil scan terakhir</button>
 
     <div class="tools">
       <details id="compare-box" class="panel">
@@ -198,6 +162,56 @@
     </div>
   </section>
 </main>
+
+<!-- ============ RESULTS: modal ============ -->
+<div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Hasil scan">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title"># hasil scan</span>
+      <button type="button" id="modal-close" class="icon-btn" data-close aria-label="Tutup hasil">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="status" class="panel hidden">
+        <div class="status-row">
+          <span id="stage"></span>
+          <span id="elapsed" class="muted"></span>
+        </div>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <div id="waiting" class="waiting hidden">
+          <span id="waiting-text"></span>
+          <button type="button" id="cancel-btn" class="btn">Batalkan scan</button>
+        </div>
+        <div id="error" class="error hidden"></div>
+        <ul id="warnings" class="warnings"></ul>
+      </div>
+
+      <div id="target-card" class="panel hidden"></div>
+
+      <div id="toolbar" class="toolbar hidden">
+        <input id="result-filter" placeholder="Saring hasil…" />
+        <select id="sort">
+          <option value="score">Urut: skor</option>
+          <option value="stars">Urut: stars</option>
+          <option value="pushed_at">Urut: update terakhir</option>
+        </select>
+        <a id="export-csv" class="btn">CSV</a>
+        <a id="export-json" class="btn">JSON</a>
+      </div>
+
+      <div id="result-list"></div>
+
+      <details id="rejected-box" class="panel hidden">
+        <summary>Kandidat yang tersaring (<span id="rejected-count">0</span>)</summary>
+        <ul id="rejected-list" class="rejected"></ul>
+      </details>
+      <details id="queries-box" class="panel hidden">
+        <summary>Query yang dijalankan</summary>
+        <ul id="queries-list" class="rejected"></ul>
+      </details>
+    </div>
+  </div>
+</div>
 
 <script src="/static/app.js"></script>
 </body>
