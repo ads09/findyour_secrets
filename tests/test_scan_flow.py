@@ -112,7 +112,7 @@ async def test_api_endpoints():
         r = await c.post("/api/scan", json={"target": "bad input"})
         assert r.status_code == 422
         r = await c.get("/")
-        assert r.status_code == 200 and "Duplicate Repo Scanner" in r.text
+        assert r.status_code == 200 and "findyour_secrets" in r.text
         r = await c.get("/api/scan/nope")
         assert r.status_code == 404
 

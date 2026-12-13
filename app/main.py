@@ -17,7 +17,7 @@ from .scanner import JOBS, ScanRequest, compare_repos, create_job, parse_target,
 
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="GitHub Duplicate Repo Scanner")
+app = FastAPI(title="findyour_secrets")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 _tasks: dict[str, asyncio.Task] = {}  # job_id → task
 
